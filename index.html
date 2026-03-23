@@ -1,0 +1,1665 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BIBLIA — DOCU CULTURAL</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=JetBrains+Mono:wght@300;400;500&display=swap');
+
+:root {
+  --bg: #0d0d0b;
+  --panel: #141412;
+  --panel2: #1c1c19;
+  --line: #2a2a26;
+  --gold: #d4a843;
+  --gold-dim: #6b5422;
+  --red: #b84030;
+  --green: #3d8f5f;
+  --blue: #3a72a0;
+  --text: #c8c4b4;
+  --dim: #5a5a52;
+  --bright: #eeeae0;
+  --sidebar-w: 200px;
+}
+
+* { margin:0; padding:0; box-sizing:border-box; }
+
+html, body {
+  width: 100%; height: 100%;
+  overflow: hidden;
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 12px;
+}
+
+/* ── LAYOUT ── */
+.app {
+  display: flex;
+  width: 100vw;
+  height: 100vh;
+}
+
+/* ── SIDEBAR ── */
+.sidebar {
+  width: var(--sidebar-w);
+  height: 100vh;
+  background: var(--panel);
+  border-right: 1px solid var(--line);
+  display: flex;
+  flex-direction: column;
+  flex-shrink: 0;
+  overflow: hidden;
+}
+
+.logo {
+  padding: 20px 16px 16px;
+  border-bottom: 1px solid var(--line);
+}
+.logo-eye {
+  font-size: 9px;
+  letter-spacing: 0.2em;
+  color: var(--dim);
+  text-transform: uppercase;
+  margin-bottom: 5px;
+}
+.logo-title {
+  font-family: 'Syne', sans-serif;
+  font-weight: 800;
+  font-size: 18px;
+  color: var(--gold);
+  line-height: 1;
+  letter-spacing: -0.01em;
+}
+
+.nav {
+  flex: 1;
+  overflow-y: auto;
+  padding: 8px 0;
+}
+
+.nav-group-label {
+  font-size: 8px;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  color: var(--dim);
+  padding: 12px 16px 4px;
+}
+
+.nav-btn {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 9px 16px;
+  background: none;
+  border: none;
+  cursor: pointer;
+  color: var(--dim);
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+  text-align: left;
+  transition: all 0.12s;
+  position: relative;
+}
+
+.nav-btn:hover { color: var(--text); background: var(--panel2); }
+
+.nav-btn.active {
+  color: var(--gold);
+  background: var(--panel2);
+}
+.nav-btn.active::before {
+  content: '';
+  position: absolute;
+  left: 0; top: 0; bottom: 0;
+  width: 2px;
+  background: var(--gold);
+}
+
+.nav-icon { font-size: 13px; flex-shrink: 0; width: 16px; text-align: center; }
+.nav-label { flex: 1; }
+.nav-badge {
+  font-size: 8px;
+  padding: 1px 5px;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  color: var(--dim);
+  border-radius: 2px;
+}
+.nav-btn.active .nav-badge {
+  border-color: var(--gold-dim);
+  color: var(--gold);
+}
+
+.sidebar-bottom {
+  border-top: 1px solid var(--line);
+  padding: 12px 16px;
+}
+.progress-label {
+  font-size: 8px;
+  letter-spacing: 0.2em;
+  color: var(--dim);
+  text-transform: uppercase;
+  margin-bottom: 8px;
+}
+.progress-dots {
+  display: flex;
+  gap: 4px;
+}
+.progress-dot {
+  width: 8px; height: 8px;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  transition: all 0.2s;
+}
+.progress-dot.done { background: var(--gold); border-color: var(--gold); }
+
+/* ── CONTENT AREA ── */
+.content {
+  flex: 1;
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+/* TOP BAR */
+.topbar {
+  height: 48px;
+  border-bottom: 1px solid var(--line);
+  display: flex;
+  align-items: center;
+  padding: 0 28px;
+  gap: 16px;
+  flex-shrink: 0;
+  background: var(--panel);
+}
+.topbar-breadcrumb {
+  font-size: 10px;
+  color: var(--dim);
+  letter-spacing: 0.12em;
+}
+.topbar-title {
+  font-family: 'Syne', sans-serif;
+  font-weight: 700;
+  font-size: 13px;
+  color: var(--bright);
+  letter-spacing: 0.02em;
+}
+.topbar-sep { color: var(--line); }
+
+.topbar-right {
+  margin-left: auto;
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+.tag {
+  font-size: 9px;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  padding: 3px 8px;
+  border: 1px solid var(--line);
+  color: var(--dim);
+}
+.tag.cam { border-color: var(--gold-dim); color: var(--gold); }
+.tag.edit { border-color: #2a4060; color: var(--blue); }
+
+/* PANELS */
+.panels {
+  flex: 1;
+  overflow: hidden;
+  position: relative;
+}
+
+.panel {
+  position: absolute;
+  inset: 0;
+  display: none;
+  opacity: 0;
+  animation: panelIn 0.2s ease forwards;
+}
+.panel.active { display: flex; }
+
+@keyframes panelIn {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* ── TWO-COLUMN PANEL LAYOUT ── */
+.two-col {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  height: 100%;
+}
+
+.left-col {
+  border-right: 1px solid var(--line);
+  padding: 32px 32px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.right-col {
+  padding: 32px 32px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+/* ── THREE-COL PANEL ── */
+.three-col {
+  display: grid;
+  grid-template-columns: 1fr 1px 1fr 1px 1fr;
+  height: 100%;
+}
+
+.divider-v { background: var(--line); }
+
+.col-block {
+  padding: 32px 28px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+/* ── SINGLE PANEL ── */
+.single-col {
+  padding: 36px 48px;
+  overflow-y: auto;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+/* ── TYPOGRAPHY ── */
+.section-eyebrow {
+  font-size: 8px;
+  letter-spacing: 0.35em;
+  text-transform: uppercase;
+  color: var(--dim);
+  margin-bottom: 6px;
+}
+
+.section-h1 {
+  font-family: 'Syne', sans-serif;
+  font-weight: 800;
+  font-size: 28px;
+  color: var(--bright);
+  line-height: 1.05;
+  letter-spacing: -0.01em;
+  margin-bottom: 4px;
+}
+
+.section-h2 {
+  font-family: 'Syne', sans-serif;
+  font-weight: 700;
+  font-size: 13px;
+  color: var(--bright);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  margin-bottom: 12px;
+}
+
+.section-h3 {
+  font-family: 'Syne', sans-serif;
+  font-weight: 600;
+  font-size: 11px;
+  color: var(--text);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  margin-bottom: 8px;
+}
+
+/* ── SPECS LIST ── */
+.spec-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+}
+
+.spec-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 9px 0;
+  border-bottom: 1px solid var(--line);
+}
+.spec-row:first-child { border-top: 1px solid var(--line); }
+
+.spec-key {
+  font-size: 10px;
+  color: var(--dim);
+  letter-spacing: 0.1em;
+  min-width: 110px;
+  flex-shrink: 0;
+  padding-top: 1px;
+}
+
+.spec-val {
+  font-size: 11px;
+  color: var(--bright);
+  line-height: 1.5;
+}
+
+.v-gold { color: var(--gold); font-weight: 500; }
+.v-red { color: #d05040; }
+.v-green { color: var(--green); }
+.v-blue { color: var(--blue); }
+.v-dim { color: var(--dim); }
+
+/* ── CALLOUT ── */
+.callout {
+  border-left: 2px solid var(--gold);
+  padding: 12px 16px;
+  background: #1a1800;
+  font-size: 11px;
+  color: var(--text);
+  line-height: 1.7;
+}
+.callout.warn { border-color: var(--red); background: #1a0a08; }
+.callout.ok { border-color: var(--green); background: #081510; }
+
+/* ── FLOW STEPS ── */
+.flow-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+}
+
+.flow-item {
+  display: flex;
+  gap: 14px;
+  padding: 0 0 20px 0;
+  position: relative;
+}
+
+.flow-item::before {
+  content: '';
+  position: absolute;
+  left: 15px;
+  top: 32px;
+  bottom: 0;
+  width: 1px;
+  background: var(--line);
+}
+
+.flow-item:last-child::before { display: none; }
+
+.flow-num {
+  width: 32px;
+  height: 32px;
+  background: var(--gold);
+  color: var(--bg);
+  font-family: 'Syne', sans-serif;
+  font-weight: 800;
+  font-size: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  z-index: 1;
+}
+
+.flow-body { flex: 1; padding-top: 5px; }
+
+.flow-title {
+  font-family: 'Syne', sans-serif;
+  font-weight: 700;
+  font-size: 12px;
+  color: var(--bright);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  margin-bottom: 6px;
+}
+
+.flow-desc {
+  font-size: 11px;
+  color: var(--text);
+  line-height: 1.7;
+}
+
+.flow-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-top: 8px;
+}
+
+.ftag {
+  font-size: 9px;
+  padding: 2px 7px;
+  background: var(--panel2);
+  border: 1px solid var(--line);
+  color: var(--dim);
+}
+.ftag.g { border-color: var(--gold-dim); color: var(--gold); }
+.ftag.b { border-color: #1e3a54; color: var(--blue); }
+.ftag.r { border-color: #4a2020; color: var(--red); }
+.ftag.gr { border-color: #1e3a2a; color: var(--green); }
+
+/* ── TRACK TABLE ── */
+.track-table { display: flex; flex-direction: column; gap: 2px; }
+
+.track-row {
+  display: grid;
+  grid-template-columns: 52px 1fr;
+  align-items: center;
+  background: var(--panel2);
+}
+
+.track-id-cell {
+  font-family: 'Syne', sans-serif;
+  font-weight: 800;
+  font-size: 11px;
+  color: var(--gold);
+  padding: 10px 12px;
+  border-right: 1px solid var(--line);
+  letter-spacing: 0.05em;
+}
+
+.track-bar-cell {
+  padding: 10px 14px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.track-bar {
+  height: 3px;
+  border-radius: 0;
+  flex-shrink: 0;
+}
+
+.track-name { font-size: 10px; color: var(--text); }
+
+/* ── EXPORT CARDS ── */
+.export-pair {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1px;
+  background: var(--line);
+}
+
+.export-card {
+  background: var(--panel2);
+  padding: 20px;
+}
+
+.export-h {
+  font-family: 'Syne', sans-serif;
+  font-weight: 800;
+  font-size: 22px;
+  letter-spacing: -0.01em;
+  margin-bottom: 2px;
+}
+
+.export-sub {
+  font-size: 9px;
+  letter-spacing: 0.2em;
+  color: var(--dim);
+  text-transform: uppercase;
+  margin-bottom: 16px;
+  display: block;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--line);
+}
+
+/* ── NODE DIAGRAM ── */
+.node-row {
+  display: flex;
+  align-items: center;
+  gap: 0;
+  overflow-x: auto;
+  padding: 8px 0;
+}
+
+.node-box {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.node {
+  width: 90px;
+  height: 56px;
+  border: 1px solid var(--line);
+  background: var(--panel2);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  cursor: default;
+  transition: border-color 0.15s;
+}
+.node:hover { border-color: var(--gold); }
+
+.node-lbl { font-size: 8px; color: var(--dim); letter-spacing: 0.2em; }
+.node-name { font-family: 'Syne', sans-serif; font-weight: 700; font-size: 13px; color: var(--bright); }
+
+.node-arrow-h {
+  font-size: 14px;
+  color: var(--dim);
+  padding: 0 2px;
+  flex-shrink: 0;
+}
+
+.node-caption { font-size: 9px; color: var(--dim); text-align: center; max-width: 90px; line-height: 1.4; }
+
+/* ── WAVEFORM ── */
+.waveform {
+  display: flex;
+  align-items: flex-end;
+  gap: 2px;
+  height: 28px;
+  margin: 4px 0;
+}
+.wf-bar {
+  width: 3px;
+  background: var(--gold);
+  opacity: 0.5;
+  animation: wf 1.8s ease-in-out infinite;
+}
+@keyframes wf {
+  0%, 100% { transform: scaleY(0.3); }
+  50% { transform: scaleY(1); }
+}
+
+/* ── GOLDEN BOX ── */
+.golden-box {
+  border: 1px solid var(--gold-dim);
+  background: #141100;
+  padding: 20px 24px;
+  text-align: center;
+}
+.golden-box p {
+  font-family: 'Syne', sans-serif;
+  font-weight: 600;
+  font-size: 13px;
+  color: var(--gold);
+  line-height: 1.6;
+  letter-spacing: 0.02em;
+}
+
+/* ── CHEAT SHEET ── */
+.cheat-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  height: 100%;
+  gap: 0;
+}
+
+.cheat-col {
+  padding: 28px 24px;
+  border-right: 1px solid var(--line);
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+}
+.cheat-col:last-child { border-right: none; }
+
+.cheat-h {
+  font-family: 'Syne', sans-serif;
+  font-weight: 800;
+  font-size: 15px;
+  color: var(--bright);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  margin-bottom: 4px;
+}
+
+.cheat-sub {
+  font-size: 8px;
+  letter-spacing: 0.25em;
+  color: var(--dim);
+  text-transform: uppercase;
+  margin-bottom: 16px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--line);
+  display: block;
+}
+
+.cheat-item {
+  display: flex;
+  gap: 10px;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--line);
+  align-items: flex-start;
+}
+
+.cheat-arrow { color: var(--gold); flex-shrink: 0; font-size: 10px; padding-top: 1px; }
+.cheat-key { color: var(--dim); font-size: 10px; min-width: 80px; flex-shrink: 0; }
+.cheat-val { color: var(--bright); font-size: 10px; font-weight: 500; }
+
+/* HOME GRID */
+.home-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  grid-template-rows: repeat(2, 1fr);
+  height: 100%;
+  gap: 0;
+  background: var(--line);
+}
+
+.home-card {
+  background: var(--panel);
+  padding: 28px;
+  cursor: pointer;
+  transition: background 0.12s;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  position: relative;
+  overflow: hidden;
+}
+
+.home-card:hover { background: var(--panel2); }
+
+.home-card-num {
+  font-family: 'Syne', sans-serif;
+  font-weight: 800;
+  font-size: 48px;
+  color: var(--panel2);
+  line-height: 1;
+  position: absolute;
+  right: 16px;
+  top: 16px;
+}
+
+.home-card-tag {
+  font-size: 8px;
+  letter-spacing: 0.25em;
+  text-transform: uppercase;
+  color: var(--dim);
+}
+
+.home-card-title {
+  font-family: 'Syne', sans-serif;
+  font-weight: 800;
+  font-size: 19px;
+  color: var(--bright);
+  line-height: 1.1;
+  letter-spacing: 0.02em;
+}
+
+.home-card-desc {
+  font-size: 10px;
+  color: var(--dim);
+  line-height: 1.7;
+  margin-top: auto;
+}
+
+.home-card:hover .home-card-num { color: var(--line); }
+
+/* SCROLLBAR */
+::-webkit-scrollbar { width: 3px; height: 3px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--line); }
+</style>
+</head>
+<body>
+<div class="app">
+
+  <!-- SIDEBAR -->
+  <nav class="sidebar">
+    <div class="logo">
+      <div class="logo-eye">Biblia de Producción</div>
+      <div class="logo-title">DOCU<br>CULTURAL</div>
+    </div>
+
+    <div class="nav">
+      <div class="nav-group-label">Inicio</div>
+      <button class="nav-btn active" onclick="go('home',this)">
+        <span class="nav-icon">⌂</span>
+        <span class="nav-label">Dashboard</span>
+      </button>
+
+      <div class="nav-group-label">DoP — Cámara</div>
+      <button class="nav-btn" onclick="go('archivo',this)">
+        <span class="nav-icon">◈</span>
+        <span class="nav-label">Archivo</span>
+        <span class="nav-badge">S5IIX</span>
+      </button>
+      <button class="nav-btn" onclick="go('fps',this)">
+        <span class="nav-icon">◷</span>
+        <span class="nav-label">FPS & Obturación</span>
+      </button>
+      <button class="nav-btn" onclick="go('iso',this)">
+        <span class="nav-icon">◉</span>
+        <span class="nav-label">ISO & Luz</span>
+      </button>
+      <button class="nav-btn" onclick="go('look',this)">
+        <span class="nav-icon">◐</span>
+        <span class="nav-label">Look Orgánico</span>
+      </button>
+
+      <div class="nav-group-label">Editor — Post</div>
+      <button class="nav-btn" onclick="go('flujo',this)">
+        <span class="nav-icon">→</span>
+        <span class="nav-label">Flujo de Trabajo</span>
+      </button>
+      <button class="nav-btn" onclick="go('davinci',this)">
+        <span class="nav-icon">⬡</span>
+        <span class="nav-label">DaVinci Proxies</span>
+      </button>
+      <button class="nav-btn" onclick="go('smartbins',this)">
+        <span class="nav-icon">⊟</span>
+        <span class="nav-label">Smart Bins</span>
+      </button>
+      <button class="nav-btn" onclick="go('powergrade',this)">
+        <span class="nav-icon">◆</span>
+        <span class="nav-label">PowerGrade</span>
+      </button>
+      <button class="nav-btn" onclick="go('export',this)">
+        <span class="nav-icon">↑</span>
+        <span class="nav-label">Exportación</span>
+      </button>
+
+      <div class="nav-group-label">Referencia</div>
+      <button class="nav-btn" onclick="go('cheat',this)">
+        <span class="nav-icon">⚡</span>
+        <span class="nav-label">Cheat Sheet</span>
+        <span class="nav-badge">todo</span>
+      </button>
+    </div>
+
+    <div class="sidebar-bottom">
+      <div class="progress-label">Secciones</div>
+      <div class="progress-dots" id="dots"></div>
+    </div>
+  </nav>
+
+  <!-- CONTENT -->
+  <div class="content">
+    <!-- TOPBAR -->
+    <div class="topbar">
+      <span class="topbar-breadcrumb" id="tb-crumb">INICIO</span>
+      <span class="topbar-sep">›</span>
+      <span class="topbar-title" id="tb-title">Dashboard</span>
+      <div class="topbar-right" id="tb-tags"></div>
+    </div>
+
+    <!-- PANELS -->
+    <div class="panels">
+
+      <!-- HOME -->
+      <div class="panel active" id="panel-home">
+        <div class="home-grid">
+          <div class="home-card" onclick="go('archivo', navBtnOf('archivo'))">
+            <div class="home-card-num">01</div>
+            <div class="home-card-tag">DoP — S5IIX</div>
+            <div class="home-card-title">Archivo &<br>Formato</div>
+            <div class="home-card-desc">MOV / HEVC / 5.8K Open Gate / V-Log / 10-bit 4:2:2</div>
+          </div>
+          <div class="home-card" onclick="go('fps', navBtnOf('fps'))">
+            <div class="home-card-num">02</div>
+            <div class="home-card-tag">DoP — Regla 180°</div>
+            <div class="home-card-title">FPS &<br>Obturación</div>
+            <div class="home-card-desc">23.98 entrevistas · 59.94 B-Roll · Slow motion perfecto</div>
+          </div>
+          <div class="home-card" onclick="go('iso', navBtnOf('iso'))">
+            <div class="home-card-num">03</div>
+            <div class="home-card-tag">DoP — ISO Dual</div>
+            <div class="home-card-title">ISO &<br>Gestión de Luz</div>
+            <div class="home-card-desc">ISO 640 exterior · ISO 4000 interior · ETTR · Waveform</div>
+          </div>
+          <div class="home-card" onclick="go('flujo', navBtnOf('flujo'))">
+            <div class="home-card-num">04</div>
+            <div class="home-card-tag">Editor — El flujo de hierro</div>
+            <div class="home-card-title">Flujo<br>Completo</div>
+            <div class="home-card-desc">Ingesta → Proxies → Radio-Cut → B-Roll → Color → Export</div>
+          </div>
+          <div class="home-card" onclick="go('davinci', navBtnOf('davinci'))">
+            <div class="home-card-num">05</div>
+            <div class="home-card-tag">Editor — DaVinci Resolve</div>
+            <div class="home-card-title">Proxies &<br>DaVinci</div>
+            <div class="home-card-desc">ProRes Proxy / DNxHR · Prefer Proxies · Disable para color</div>
+          </div>
+          <div class="home-card" onclick="go('cheat', navBtnOf('cheat'))">
+            <div class="home-card-num">⚡</div>
+            <div class="home-card-tag">Todo en una hoja</div>
+            <div class="home-card-title">Cheat<br>Sheet</div>
+            <div class="home-card-desc">Referencia rápida completa. Para el set y la sala de edición.</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ARCHIVO -->
+      <div class="panel" id="panel-archivo">
+        <div class="two-col">
+          <div class="left-col">
+            <div>
+              <div class="section-eyebrow">Lumix S5IIX — Configuración base</div>
+              <div class="section-h1">Archivo &<br>Formato</div>
+            </div>
+            <div class="spec-list">
+              <div class="spec-row">
+                <div class="spec-key">Contenedor</div>
+                <div class="spec-val"><span class="v-gold">MOV</span></div>
+              </div>
+              <div class="spec-row">
+                <div class="spec-key">Códec</div>
+                <div class="spec-val"><span class="v-gold">HEVC (H.265)</span> — LongGOP</div>
+              </div>
+              <div class="spec-row">
+                <div class="spec-key">Resolución A</div>
+                <div class="spec-val"><span class="v-gold">5.8K Open Gate</span> — Máxima flexibilidad en post</div>
+              </div>
+              <div class="spec-row">
+                <div class="spec-key">Resolución B</div>
+                <div class="spec-val"><span class="v-blue">4K</span> — Si el almacenamiento aprieta</div>
+              </div>
+              <div class="spec-row">
+                <div class="spec-key">Muestreo</div>
+                <div class="spec-val"><span class="v-gold">10-bit / 4:2:2</span></div>
+              </div>
+              <div class="spec-row">
+                <div class="spec-key">Perfil</div>
+                <div class="spec-val"><span class="v-gold">V-Log</span> — 14+ pasos de rango dinámico</div>
+              </div>
+              <div class="spec-row">
+                <div class="spec-key">Audio</div>
+                <div class="spec-val"><span class="v-green">LPCM 24-bit / 48 kHz</span></div>
+              </div>
+            </div>
+          </div>
+          <div class="right-col">
+            <div class="section-h2">¿Por qué estas elecciones?</div>
+            <div class="callout ok">
+              <strong>5.8K Open Gate</strong> — Te da campo de recuadre en post. No recortes en cámara lo que puedes recortar en DaVinci.
+            </div>
+            <div class="callout">
+              <strong>V-Log</strong> — La imagen sale gris y plana. Eso es perfecto. Contiene toda la información de luz para trabajarla en color.
+            </div>
+            <div class="callout warn">
+              <strong>H.265 en cámara = peso liviano.</strong> Pero ese mismo códec <em>mata</em> el CPU en edición. Por eso crearás Proxies antes de tocar el timeline.
+            </div>
+            <div class="section-h2" style="margin-top:4px">Nomenclatura de archivos</div>
+            <div class="spec-list">
+              <div class="spec-row">
+                <div class="spec-key">Formato</div>
+                <div class="spec-val"><span class="v-gold">2403_DOC_CULT_CAM_A_001</span></div>
+              </div>
+              <div class="spec-row">
+                <div class="spec-key">Estructura</div>
+                <div class="spec-val">RAWMEDIA → 2024-03-22_DIA-01 → CAM_A</div>
+              </div>
+              <div class="spec-row">
+                <div class="spec-key">Regla</div>
+                <div class="spec-val">Un día de rodaje = una carpeta sagrada</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- FPS -->
+      <div class="panel" id="panel-fps">
+        <div class="two-col">
+          <div class="left-col">
+            <div>
+              <div class="section-eyebrow">Regla de los 180°</div>
+              <div class="section-h1">FPS &<br>Obturación</div>
+            </div>
+            <div class="callout">
+              Obturador = 1 ÷ (FPS × 2) — Esta regla produce el <em>motion blur</em> natural del cine. Nunca la rompas para movimiento orgánico.
+            </div>
+            <div class="spec-list">
+              <div class="spec-row">
+                <div class="spec-key">Entrevistas</div>
+                <div class="spec-val"><span class="v-gold">23.98 fps → 1/50 seg</span></div>
+              </div>
+              <div class="spec-row">
+                <div class="spec-key">B-Roll</div>
+                <div class="spec-val"><span class="v-gold">59.94 fps → 1/120 seg</span></div>
+              </div>
+            </div>
+          </div>
+          <div class="right-col">
+            <div class="section-h2">A-Roll vs B-Roll</div>
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap:1px; background:var(--line);">
+              <div style="background:var(--panel2); padding:18px;">
+                <div class="section-h3">A-ROLL · 23.98</div>
+                <div class="spec-list">
+                  <div class="spec-row"><div class="spec-key">Uso</div><div class="spec-val">Entrevistas, narración, bustos</div></div>
+                  <div class="spec-row"><div class="spec-key">FPS</div><div class="spec-val v-gold">23.98</div></div>
+                  <div class="spec-row"><div class="spec-key">Obturador</div><div class="spec-val v-gold">1/50</div></div>
+                  <div class="spec-row"><div class="spec-key">Look</div><div class="spec-val">Cine. La historia.</div></div>
+                </div>
+              </div>
+              <div style="background:var(--panel2); padding:18px;">
+                <div class="section-h3">B-ROLL · 59.94</div>
+                <div class="spec-list">
+                  <div class="spec-row"><div class="spec-key">Uso</div><div class="spec-val">Acción, texturas, recurso</div></div>
+                  <div class="spec-row"><div class="spec-key">FPS</div><div class="spec-val v-gold">59.94</div></div>
+                  <div class="spec-row"><div class="spec-key">Obturador</div><div class="spec-val v-gold">1/120</div></div>
+                  <div class="spec-row"><div class="spec-key">Look</div><div class="spec-val">Slow motion fluido al 40%</div></div>
+                </div>
+              </div>
+            </div>
+            <div class="callout ok">
+              En DaVinci: cambia los Clip Attributes de los clips 60fps a 23.976 → al arrastrarlos al timeline ya entran en cámara lenta automática.
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ISO -->
+      <div class="panel" id="panel-iso">
+        <div class="two-col">
+          <div class="left-col">
+            <div>
+              <div class="section-eyebrow">ISO Dual Nativo — Lumix S5IIX</div>
+              <div class="section-h1">ISO &<br>Gestión de Luz</div>
+            </div>
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap:1px; background:var(--line);">
+              <div style="background:var(--panel2); padding:18px;">
+                <div class="section-h3">EXTERIOR · DÍA</div>
+                <div class="spec-list">
+                  <div class="spec-row"><div class="spec-key">ISO</div><div class="spec-val v-gold">640</div></div>
+                  <div class="spec-row"><div class="spec-key">Nativo</div><div class="spec-val v-green">Bajo nativo</div></div>
+                  <div class="spec-row"><div class="spec-key">Extra</div><div class="spec-val">Filtro ND obligatorio</div></div>
+                </div>
+              </div>
+              <div style="background:var(--panel2); padding:18px;">
+                <div class="section-h3">INTERIOR · BAJA LUZ</div>
+                <div class="spec-list">
+                  <div class="spec-row"><div class="spec-key">ISO</div><div class="spec-val v-gold">4000</div></div>
+                  <div class="spec-row"><div class="spec-key">Nativo</div><div class="spec-val v-green">Alto nativo</div></div>
+                  <div class="spec-row"><div class="spec-key">Extra</div><div class="spec-val">Más limpio que 3200</div></div>
+                </div>
+              </div>
+            </div>
+            <div class="callout warn">
+              ⚠ Nunca uses ISOs intermedios: 1600, 3200. Son interpolados y tienen más ruido que el nativo 4000.
+            </div>
+          </div>
+          <div class="right-col">
+            <div class="section-h2">Técnica ETTR — Expón a la derecha</div>
+            <div class="callout">
+              Expón ligeramente hacia arriba (imagen clara, nunca quemada). Más información grabada = mejor resultado en color.
+            </div>
+            <div class="section-h3" style="margin-top:8px">Waveform — Los números que mandan</div>
+            <div class="waveform">
+              <div class="wf-bar" style="height:35%;animation-delay:0s"></div>
+              <div class="wf-bar" style="height:55%;animation-delay:0.12s"></div>
+              <div class="wf-bar" style="height:70%;animation-delay:0.24s"></div>
+              <div class="wf-bar" style="height:45%;animation-delay:0.36s"></div>
+              <div class="wf-bar" style="height:80%;animation-delay:0.48s"></div>
+              <div class="wf-bar" style="height:50%;animation-delay:0.6s"></div>
+              <div class="wf-bar" style="height:65%;animation-delay:0.72s"></div>
+              <div class="wf-bar" style="height:40%;animation-delay:0.84s"></div>
+              <div class="wf-bar" style="height:75%;animation-delay:0.96s"></div>
+              <div class="wf-bar" style="height:55%;animation-delay:1.08s"></div>
+              <div class="wf-bar" style="height:85%;animation-delay:1.2s"></div>
+              <div class="wf-bar" style="height:48%;animation-delay:1.32s"></div>
+            </div>
+            <div class="spec-list">
+              <div class="spec-row">
+                <div class="spec-key">Pieles</div>
+                <div class="spec-val"><span class="v-gold">42% — 50%</span> del waveform</div>
+              </div>
+              <div class="spec-row">
+                <div class="spec-key">Luces altas</div>
+                <div class="spec-val"><span class="v-red">Máximo 80%</span> — no reventar</div>
+              </div>
+              <div class="spec-row">
+                <div class="spec-key">AF-C</div>
+                <div class="spec-val"><span class="v-gold">−1 o −2</span> — transiciones suaves</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- LOOK -->
+      <div class="panel" id="panel-look">
+        <div class="two-col">
+          <div class="left-col">
+            <div>
+              <div class="section-eyebrow">Estética visual — Post producción</div>
+              <div class="section-h1">Look<br>Orgánico</div>
+            </div>
+            <div class="spec-list">
+              <div class="spec-row">
+                <div class="spec-key">Sombras</div>
+                <div class="spec-val"><span class="v-red">No aplastar a 0% negro.</span> Levanta el Lift para ver texturas en telas, madera y sombras naturales.</div>
+              </div>
+              <div class="spec-row">
+                <div class="spec-key">LUT base</div>
+                <div class="spec-val"><span class="v-gold">V-Log → Rec.709</span> oficial Panasonic</div>
+              </div>
+              <div class="spec-row">
+                <div class="spec-key">Saturación</div>
+                <div class="spec-val">Moderada. Pigmentos naturales. <span class="v-red">Nunca artificial.</span></div>
+              </div>
+              <div class="spec-row">
+                <div class="spec-key">Contraste</div>
+                <div class="spec-val">Orgánico. Sombras con vida, altas con detalle.</div>
+              </div>
+            </div>
+            <div class="callout">
+              El look "orgánico" no es falta de color — es color honesto. Las sombras deben respirar, no morir en el negro.
+            </div>
+          </div>
+          <div class="right-col">
+            <div class="section-h2">Cadena de nodos en Color</div>
+            <div class="node-row">
+              <div class="node-box">
+                <div class="node" style="border-color:var(--dim)">
+                  <div class="node-lbl">Entrada</div>
+                  <div class="node-name">V-LOG</div>
+                </div>
+                <div class="node-caption">Imagen plana de cámara</div>
+              </div>
+              <div class="node-arrow-h">→</div>
+              <div class="node-box">
+                <div class="node" style="border-color:var(--blue)">
+                  <div class="node-lbl">Nodo 1</div>
+                  <div class="node-name">BALANCE</div>
+                </div>
+                <div class="node-caption">Contraste básico + blancos</div>
+              </div>
+              <div class="node-arrow-h">→</div>
+              <div class="node-box">
+                <div class="node" style="border-color:var(--gold)">
+                  <div class="node-lbl">Nodo 2</div>
+                  <div class="node-name">LUT</div>
+                </div>
+                <div class="node-caption">V-Log → Rec.709 + estilo</div>
+              </div>
+              <div class="node-arrow-h">→</div>
+              <div class="node-box">
+                <div class="node" style="border-color:var(--green)">
+                  <div class="node-lbl">Nodo 3</div>
+                  <div class="node-name">SOMBRAS</div>
+                </div>
+                <div class="node-caption">Lift arriba. No negros muertos.</div>
+              </div>
+              <div class="node-arrow-h">→</div>
+              <div class="node-box">
+                <div class="node" style="border-color:var(--dim)">
+                  <div class="node-lbl">Salida</div>
+                  <div class="node-name">REC.709</div>
+                </div>
+                <div class="node-caption">Imagen final entregable</div>
+              </div>
+            </div>
+            <div class="callout ok" style="margin-top:8px">
+              <strong>Adjustment Layer:</strong> No pongas el LUT clip por clip. Una sola capa de ajuste encima de todo el proyecto. Si cambias el look → un solo clic, no mil clips.
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- FLUJO -->
+      <div class="panel" id="panel-flujo">
+        <div class="two-col">
+          <div class="left-col">
+            <div>
+              <div class="section-eyebrow">El flujo de hierro — De campo a pantalla</div>
+              <div class="section-h1">Flujo de<br>Trabajo</div>
+            </div>
+            <div class="flow-list">
+              <div class="flow-item">
+                <div class="flow-num">1</div>
+                <div class="flow-body">
+                  <div class="flow-title">Nomenclatura & Carpetas</div>
+                  <div class="flow-desc">Antes de grabar. Configura la cámara. Un día = una carpeta sagrada.</div>
+                  <div class="flow-tags"><span class="ftag g">2403_DOC_CULT_CAM_A_001</span></div>
+                </div>
+              </div>
+              <div class="flow-item">
+                <div class="flow-num">2</div>
+                <div class="flow-body">
+                  <div class="flow-title">Ingesta + Checksum</div>
+                  <div class="flow-desc">Copia las tarjetas. Verifica integridad. Backup antes de borrar.</div>
+                  <div class="flow-tags"><span class="ftag r">Nunca edites de la tarjeta</span></div>
+                </div>
+              </div>
+              <div class="flow-item">
+                <div class="flow-num">3</div>
+                <div class="flow-body">
+                  <div class="flow-title">Smart Bins</div>
+                  <div class="flow-desc">DaVinci separa automáticamente 24fps (A-Roll) de 60fps (B-Roll) por metadatos.</div>
+                  <div class="flow-tags"><span class="ftag g">FPS is 23.976</span><span class="ftag b">FPS is 59.94</span></div>
+                </div>
+              </div>
+              <div class="flow-item">
+                <div class="flow-num">4</div>
+                <div class="flow-body">
+                  <div class="flow-title">Generar Proxies</div>
+                  <div class="flow-desc">H.265 mata el CPU. Crea ProRes Proxy antes de tocar el timeline.</div>
+                  <div class="flow-tags"><span class="ftag g">Mac: ProRes Proxy</span><span class="ftag b">Win: DNxHR LB</span></div>
+                </div>
+              </div>
+              <div class="flow-item">
+                <div class="flow-num">5</div>
+                <div class="flow-body">
+                  <div class="flow-title">Radio-Cut — Audio primero</div>
+                  <div class="flow-desc">Monta la narrativa solo con las entrevistas. Si funciona como podcast, el docu será potente.</div>
+                  <div class="flow-tags"><span class="ftag g">Historia primero</span><span class="ftag">B-Roll después</span></div>
+                </div>
+              </div>
+              <div class="flow-item">
+                <div class="flow-num">6</div>
+                <div class="flow-body">
+                  <div class="flow-title">Revestir con B-Roll</div>
+                  <div class="flow-desc">Sobre el Radio-Cut, añade el material de 60fps. Los 60fps ya en Clip Attributes = slow mo automático.</div>
+                </div>
+              </div>
+              <div class="flow-item">
+                <div class="flow-num">7</div>
+                <div class="flow-body">
+                  <div class="flow-title">Color & Audio Final</div>
+                  <div class="flow-desc">Desactiva Proxies. PowerGrade + LUT en Adjustment Layer. Audio a −6dB picos.</div>
+                  <div class="flow-tags"><span class="ftag r">Disable Proxies primero</span></div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="right-col">
+            <div class="section-h2">Timeline organizado</div>
+            <div class="track-table">
+              <div class="track-row">
+                <div class="track-id-cell">V1</div>
+                <div class="track-bar-cell">
+                  <div class="track-bar" style="width:80px; background:var(--gold);"></div>
+                  <div class="track-name">Entrevistas y bustos parlantes</div>
+                </div>
+              </div>
+              <div class="track-row">
+                <div class="track-id-cell">V2</div>
+                <div class="track-bar-cell">
+                  <div class="track-bar" style="width:60px; background:var(--blue);"></div>
+                  <div class="track-name">B-Roll — imágenes de apoyo</div>
+                </div>
+              </div>
+              <div class="track-row">
+                <div class="track-id-cell">V3</div>
+                <div class="track-bar-cell">
+                  <div class="track-bar" style="width:40px; background:var(--red);"></div>
+                  <div class="track-name">Gráficos y títulos</div>
+                </div>
+              </div>
+              <div class="track-row">
+                <div class="track-id-cell">A1-2</div>
+                <div class="track-bar-cell">
+                  <div class="track-bar" style="width:80px; background:var(--green);"></div>
+                  <div class="track-name">Diálogos / Lavaliers</div>
+                </div>
+              </div>
+              <div class="track-row">
+                <div class="track-id-cell">A3-4</div>
+                <div class="track-bar-cell">
+                  <div class="track-bar" style="width:70px; background:#2a5a3a;"></div>
+                  <div class="track-name">Sonido ambiente (Wild tracks)</div>
+                </div>
+              </div>
+              <div class="track-row">
+                <div class="track-id-cell">A5-6</div>
+                <div class="track-bar-cell">
+                  <div class="track-bar" style="width:55px; background:#1e3a28;"></div>
+                  <div class="track-name">Música</div>
+                </div>
+              </div>
+            </div>
+            <div style="margin-top:16px;">
+              <div class="callout">
+                <strong>Regla de oro del montaje:</strong><br>
+                No seas el editor con 20 pistas mezcladas. Este estándar te salva cuando vuelvas al proyecto en 3 semanas.
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- DAVINCI -->
+      <div class="panel" id="panel-davinci">
+        <div class="two-col">
+          <div class="left-col">
+            <div>
+              <div class="section-eyebrow">DaVinci Resolve — Proxies internos</div>
+              <div class="section-h1">DaVinci<br>& Proxies</div>
+            </div>
+            <div class="flow-list">
+              <div class="flow-item">
+                <div class="flow-num" style="background:var(--blue)">1</div>
+                <div class="flow-body">
+                  <div class="flow-title">Configurar formato (solo una vez)</div>
+                  <div class="flow-desc">Project Settings → Master Settings → Proxy Media Resolution: <strong>1/4</strong></div>
+                  <div class="flow-tags"><span class="ftag g">Mac: ProRes 422 Proxy</span><span class="ftag b">Win: DNxHR LB</span></div>
+                </div>
+              </div>
+              <div class="flow-item">
+                <div class="flow-num" style="background:var(--blue)">2</div>
+                <div class="flow-body">
+                  <div class="flow-title">Generar Proxies</div>
+                  <div class="flow-desc">Media Pool → seleccionar clips → Click derecho → <strong>Generate Proxy Media</strong></div>
+                  <div class="flow-tags"><span class="ftag">Icono cámara = proxy listo</span></div>
+                </div>
+              </div>
+              <div class="flow-item">
+                <div class="flow-num" style="background:var(--blue)">3</div>
+                <div class="flow-body">
+                  <div class="flow-title">Activar modo edición</div>
+                  <div class="flow-desc">Playback → Proxy Handling → <strong>Prefer Proxies</strong><br>Ahora el timeline vuela. Sin tirones.</div>
+                </div>
+              </div>
+              <div class="flow-item">
+                <div class="flow-num" style="background:var(--blue)">4</div>
+                <div class="flow-body">
+                  <div class="flow-title">Sync audio externo</div>
+                  <div class="flow-desc">Selecciona video + audio → Click derecho → Auto Sync Audio → <strong>Based on Waveform</strong></div>
+                </div>
+              </div>
+              <div class="flow-item">
+                <div class="flow-num" style="background:var(--gold); color:var(--bg)">5</div>
+                <div class="flow-body">
+                  <div class="flow-title">Volver al 5.8K para color</div>
+                  <div class="flow-desc">Playback → Proxy Handling → <strong>Disable Proxies</strong><br>Instantáneo. Ahora tienes todo el detalle del 5.8K V-Log.</div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="right-col">
+            <div class="section-h2">El interruptor más importante</div>
+            <div style="display:flex; flex-direction:column; gap:2px;">
+              <div style="background:var(--panel2); border:1px solid var(--line); padding:16px 20px; display:flex; align-items:center; justify-content:space-between;">
+                <div>
+                  <div style="font-size:9px; color:var(--dim); letter-spacing:0.2em; text-transform:uppercase; margin-bottom:4px;">Modo edición</div>
+                  <div style="font-family:'Syne',sans-serif; font-weight:700; font-size:14px; color:var(--gold);">PREFER PROXIES</div>
+                </div>
+                <div style="font-size:22px;">🔆</div>
+              </div>
+              <div style="background:var(--panel2); border:1px solid var(--green); padding:16px 20px; display:flex; align-items:center; justify-content:space-between;">
+                <div>
+                  <div style="font-size:9px; color:var(--dim); letter-spacing:0.2em; text-transform:uppercase; margin-bottom:4px;">Modo color / export</div>
+                  <div style="font-family:'Syne',sans-serif; font-weight:700; font-size:14px; color:var(--green);">DISABLE PROXIES</div>
+                </div>
+                <div style="font-size:22px;">🎨</div>
+              </div>
+            </div>
+            <div class="callout warn" style="margin-top:12px">
+              La mayoría de editores olvidan este interruptor y se preguntan por qué exportan calidad baja. <strong>Disable Proxies</strong> antes de cualquier exportación o grading.
+            </div>
+            <div class="section-h2" style="margin-top:8px">Resumen rápido</div>
+            <div class="spec-list">
+              <div class="spec-row"><div class="spec-key">Paso 1</div><div class="spec-val">Project Settings → ProRes Proxy / DNxHR LB</div></div>
+              <div class="spec-row"><div class="spec-key">Paso 2</div><div class="spec-val">Clips → Generate Proxy Media</div></div>
+              <div class="spec-row"><div class="spec-key">Paso 3</div><div class="spec-val v-gold">Prefer Proxies → editar</div></div>
+              <div class="spec-row"><div class="spec-key">Paso 4</div><div class="spec-val">Montar (audio → imagen)</div></div>
+              <div class="spec-row"><div class="spec-key">Paso 5</div><div class="spec-val v-green">Disable Proxies → color/export</div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- SMART BINS -->
+      <div class="panel" id="panel-smartbins">
+        <div class="two-col">
+          <div class="left-col">
+            <div>
+              <div class="section-eyebrow">DaVinci — Organización automática</div>
+              <div class="section-h1">Smart<br>Bins</div>
+            </div>
+            <div class="callout">
+              Las Smart Bins son filtros mágicos. DaVinci lee los metadatos y separa tu material automáticamente, sin que busques clip por clip.
+            </div>
+            <div class="section-h2">Cómo activarlas</div>
+            <div class="spec-list">
+              <div class="spec-row">
+                <div class="spec-key">Activar</div>
+                <div class="spec-val">Media Pool → <span class="v-gold">... → Show Smart Bins</span></div>
+              </div>
+              <div class="spec-row">
+                <div class="spec-key">Crear</div>
+                <div class="spec-val">Click derecho en "Smart Bins" → Create Smart Bin</div>
+              </div>
+            </div>
+            <div class="section-h2" style="margin-top:8px">Las 3 bins que necesitas</div>
+            <div style="display:flex; flex-direction:column; gap:2px;">
+              <div style="background:var(--panel2); padding:14px 16px; border-left:2px solid var(--gold);">
+                <div style="font-family:'Syne',sans-serif; font-weight:700; font-size:12px; color:var(--gold); margin-bottom:6px;">ENTREVISTAS 24FPS</div>
+                <div class="spec-list">
+                  <div class="spec-row"><div class="spec-key">Regla</div><div class="spec-val"><span class="v-gold">FPS is 23.976</span></div></div>
+                </div>
+              </div>
+              <div style="background:var(--panel2); padding:14px 16px; border-left:2px solid var(--blue);">
+                <div style="font-family:'Syne',sans-serif; font-weight:700; font-size:12px; color:var(--blue); margin-bottom:6px;">B-ROLL 60FPS</div>
+                <div class="spec-list">
+                  <div class="spec-row"><div class="spec-key">Regla</div><div class="spec-val"><span class="v-blue">FPS is 59.94</span></div></div>
+                </div>
+              </div>
+              <div style="background:var(--panel2); padding:14px 16px; border-left:2px solid var(--green);">
+                <div style="font-family:'Syne',sans-serif; font-weight:700; font-size:12px; color:var(--green); margin-bottom:6px;">TODO V-LOG</div>
+                <div class="spec-list">
+                  <div class="spec-row"><div class="spec-key">Regla</div><div class="spec-val"><span class="v-green">Camera Color Space contains V-Log</span></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="right-col">
+            <div class="section-h2">El truco del veterano — Slow mo automático</div>
+            <div class="flow-list">
+              <div class="flow-item">
+                <div class="flow-num" style="background:var(--green)">1</div>
+                <div class="flow-body">
+                  <div class="flow-title">Abre la Smart Bin de 60fps</div>
+                  <div class="flow-desc">Todos tus clips de B-Roll ya están ahí, separados automáticamente.</div>
+                </div>
+              </div>
+              <div class="flow-item">
+                <div class="flow-num" style="background:var(--green)">2</div>
+                <div class="flow-body">
+                  <div class="flow-title">Selecciona todos</div>
+                  <div class="flow-desc">Cmd/Ctrl + A dentro de la bin.</div>
+                </div>
+              </div>
+              <div class="flow-item">
+                <div class="flow-num" style="background:var(--green)">3</div>
+                <div class="flow-body">
+                  <div class="flow-title">Clip Attributes</div>
+                  <div class="flow-desc">Click derecho → Clip Attributes → Video Frame Rate → cambia a <span class="v-gold">23.976</span></div>
+                </div>
+              </div>
+              <div class="flow-item">
+                <div class="flow-num" style="background:var(--green)">4</div>
+                <div class="flow-body">
+                  <div class="flow-title">Arrastra al timeline</div>
+                  <div class="flow-desc">Los clips 60fps entran automáticamente a cámara lenta perfecta en tu timeline de 24fps. Sin "Change Speed" uno por uno.</div>
+                  <div class="flow-tags"><span class="ftag gr">Slow motion instantáneo</span></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- POWERGRADE -->
+      <div class="panel" id="panel-powergrade">
+        <div class="two-col">
+          <div class="left-col">
+            <div>
+              <div class="section-eyebrow">DaVinci — Color permanente y global</div>
+              <div class="section-h1">Power<br>Grade</div>
+            </div>
+            <div class="callout ok">
+              Un PowerGrade vive en la galería global: disponible en <strong>todos tus proyectos</strong>, no solo el actual. Lo creas una vez y dura para siempre.
+            </div>
+            <div class="section-h2">Los 3 nodos del look documental</div>
+            <div class="node-row">
+              <div class="node-box">
+                <div class="node" style="border-color:var(--blue)">
+                  <div class="node-lbl">Nodo 1</div>
+                  <div class="node-name">BALANCE</div>
+                </div>
+                <div class="node-caption">Contraste + blancos</div>
+              </div>
+              <div class="node-arrow-h">→</div>
+              <div class="node-box">
+                <div class="node" style="border-color:var(--gold)">
+                  <div class="node-lbl">Nodo 2</div>
+                  <div class="node-name">LUT</div>
+                </div>
+                <div class="node-caption">V-Log → Rec.709</div>
+              </div>
+              <div class="node-arrow-h">→</div>
+              <div class="node-box">
+                <div class="node" style="border-color:var(--green)">
+                  <div class="node-lbl">Nodo 3</div>
+                  <div class="node-name">SOMBRAS</div>
+                </div>
+                <div class="node-caption">Lift arriba. No negros muertos.</div>
+              </div>
+            </div>
+          </div>
+          <div class="right-col">
+            <div class="section-h2">Cómo crearlo y guardarlo</div>
+            <div class="flow-list">
+              <div class="flow-item">
+                <div class="flow-num" style="background:var(--gold); color:var(--bg)">1</div>
+                <div class="flow-body">
+                  <div class="flow-title">Prepara el nodo maestro</div>
+                  <div class="flow-desc">Pestaña Color → clip en V-Log → crea los 3 nodos: Balance + LUT + Sombras.</div>
+                </div>
+              </div>
+              <div class="flow-item">
+                <div class="flow-num" style="background:var(--gold); color:var(--bg)">2</div>
+                <div class="flow-body">
+                  <div class="flow-title">Grab Still</div>
+                  <div class="flow-desc">Gallery → PowerGrade Album 1 → Click derecho sobre el visor → <span class="v-gold">Grab Still</span></div>
+                  <div class="flow-tags"><span class="ftag g">Miniatura aparece en el álbum</span></div>
+                </div>
+              </div>
+              <div class="flow-item">
+                <div class="flow-num" style="background:var(--gold); color:var(--bg)">3</div>
+                <div class="flow-body">
+                  <div class="flow-title">Aplicar a todos los clips</div>
+                  <div class="flow-desc">Color → Cmd/Ctrl + A → Click derecho en la miniatura → <span class="v-gold">Apply Grade</span><br>De V-Log plano a look documental en un segundo.</div>
+                </div>
+              </div>
+            </div>
+            <div class="callout">
+              Resumen: Pestaña Color → estructura 3 nodos → Grab Still en PowerGrade Album → Apply Grade a todos los clips.
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- EXPORT -->
+      <div class="panel" id="panel-export">
+        <div class="two-col">
+          <div class="left-col">
+            <div>
+              <div class="section-eyebrow">DaVinci — Pestaña Deliver</div>
+              <div class="section-h1">Exportación<br>Final</div>
+            </div>
+            <div class="export-pair">
+              <div class="export-card">
+                <div class="export-h" style="color:var(--gold)">MASTER</div>
+                <span class="export-sub">Cine / Festivales / Archivo</span>
+                <div class="spec-list">
+                  <div class="spec-row"><div class="spec-key">Format</div><div class="spec-val v-gold">QuickTime</div></div>
+                  <div class="spec-row"><div class="spec-key">Codec Mac</div><div class="spec-val">ProRes 422 HQ</div></div>
+                  <div class="spec-row"><div class="spec-key">Codec Win</div><div class="spec-val">DNxHR HQX</div></div>
+                  <div class="spec-row"><div class="spec-key">Res</div><div class="spec-val">3840×2160 UHD</div></div>
+                  <div class="spec-row"><div class="spec-key">FPS</div><div class="spec-val">23.976</div></div>
+                  <div class="spec-row"><div class="spec-key">Audio</div><div class="spec-val v-green">LPCM 24-bit / 48kHz</div></div>
+                  <div class="spec-row"><div class="spec-key">Bitrate</div><div class="spec-val">Sin límite</div></div>
+                </div>
+              </div>
+              <div class="export-card">
+                <div class="export-h" style="color:var(--blue)">REDES</div>
+                <span class="export-sub">YouTube / Instagram / Vimeo</span>
+                <div class="spec-list">
+                  <div class="spec-row"><div class="spec-key">Format</div><div class="spec-val v-blue">MP4</div></div>
+                  <div class="spec-row"><div class="spec-key">Codec</div><div class="spec-val">H.265 (HEVC)</div></div>
+                  <div class="spec-row"><div class="spec-key">Res</div><div class="spec-val">3840×2160 UHD</div></div>
+                  <div class="spec-row"><div class="spec-key">24fps</div><div class="spec-val v-gold">60,000 Kbps</div></div>
+                  <div class="spec-row"><div class="spec-key">60fps</div><div class="spec-val v-gold">80,000 Kbps</div></div>
+                  <div class="spec-row"><div class="spec-key">Encoding</div><div class="spec-val">Main10 (10-bit)</div></div>
+                  <div class="spec-row"><div class="spec-key">Quality</div><div class="spec-val v-red">Restrict to (¡no Auto!)</div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="right-col">
+            <div class="section-h2">Truco Anti-Lavado de Color</div>
+            <div class="callout warn">
+              ⚠ Deliver → Advanced Settings<br>
+              Color Space Tag → <span class="v-gold">Rec.709</span><br>
+              Gamma Tag → <span class="v-gold">Rec.709-A</span><br><br>
+              Vital para Mac, iPhone y YouTube. Sin esto el video sale lavado en QuickTime.
+            </div>
+            <div class="section-h2" style="margin-top:8px">La regla de oro</div>
+            <div class="golden-box">
+              <p>Siempre exporta el Master en ProRes primero.<br>Luego usa ese Master para sacar las versiones de redes.<br><br>Nunca exportes "desde el timeline" varias veces.</p>
+            </div>
+            <div class="callout ok" style="margin-top:12px">
+              Master → Redes. En ese orden. Siempre.
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- CHEAT SHEET -->
+      <div class="panel" id="panel-cheat">
+        <div class="cheat-grid">
+          <div class="cheat-col">
+            <div class="cheat-h">🎬 Cámara</div>
+            <span class="cheat-sub">S5IIX — Set & Rodaje</span>
+
+            <div class="cheat-item"><span class="cheat-arrow">→</span><span class="cheat-key">Contenedor</span><span class="cheat-val">MOV / HEVC</span></div>
+            <div class="cheat-item"><span class="cheat-arrow">→</span><span class="cheat-key">Resolución</span><span class="cheat-val">5.8K Open Gate</span></div>
+            <div class="cheat-item"><span class="cheat-arrow">→</span><span class="cheat-key">Color</span><span class="cheat-val">10-bit / 4:2:2</span></div>
+            <div class="cheat-item"><span class="cheat-arrow">→</span><span class="cheat-key">Perfil</span><span class="cheat-val">V-Log</span></div>
+            <div class="cheat-item"><span class="cheat-arrow">→</span><span class="cheat-key">Audio</span><span class="cheat-val">LPCM 24-bit / 48kHz</span></div>
+
+            <div style="height:12px"></div>
+
+            <div class="cheat-item"><span class="cheat-arrow">→</span><span class="cheat-key">Entrevistas</span><span class="cheat-val">23.98fps · 1/50</span></div>
+            <div class="cheat-item"><span class="cheat-arrow">→</span><span class="cheat-key">B-Roll</span><span class="cheat-val">59.94fps · 1/120</span></div>
+
+            <div style="height:12px"></div>
+
+            <div class="cheat-item"><span class="cheat-arrow">→</span><span class="cheat-key">Exterior</span><span class="cheat-val">ISO 640 + ND</span></div>
+            <div class="cheat-item"><span class="cheat-arrow">→</span><span class="cheat-key">Interior</span><span class="cheat-val">ISO 4000</span></div>
+            <div class="cheat-item"><span class="cheat-arrow">→</span><span class="cheat-key">Pieles</span><span class="cheat-val">42–50% waveform</span></div>
+            <div class="cheat-item"><span class="cheat-arrow">→</span><span class="cheat-key">Altas</span><span class="cheat-val">Máx 80%</span></div>
+            <div class="cheat-item"><span class="cheat-arrow">→</span><span class="cheat-key">AF-C</span><span class="cheat-val">Velocidad −1 o −2</span></div>
+            <div class="cheat-item"><span class="cheat-arrow">→</span><span class="cheat-key">Archivos</span><span class="cheat-val">2403_DOC_CULT_CAM_A_001</span></div>
+          </div>
+
+          <div class="cheat-col">
+            <div class="cheat-h">🖥️ DaVinci</div>
+            <span class="cheat-sub">Post — Flujo de edición</span>
+
+            <div class="cheat-item"><span class="cheat-arrow">→</span><span class="cheat-key">Ingesta</span><span class="cheat-val">Copiar + Checksum</span></div>
+            <div class="cheat-item"><span class="cheat-arrow">→</span><span class="cheat-key">Smart Bins</span><span class="cheat-val">24fps · 60fps · V-Log</span></div>
+            <div class="cheat-item"><span class="cheat-arrow">→</span><span class="cheat-key">Proxies</span><span class="cheat-val">Generate Proxy Media</span></div>
+            <div class="cheat-item"><span class="cheat-arrow">→</span><span class="cheat-key">Modo edit</span><span class="cheat-val">Prefer Proxies ✓</span></div>
+            <div class="cheat-item"><span class="cheat-arrow">→</span><span class="cheat-key">Sync audio</span><span class="cheat-val">Auto → Waveform</span></div>
+
+            <div style="height:12px"></div>
+
+            <div class="cheat-item"><span class="cheat-arrow">→</span><span class="cheat-key">V1</span><span class="cheat-val">Entrevistas</span></div>
+            <div class="cheat-item"><span class="cheat-arrow">→</span><span class="cheat-key">V2</span><span class="cheat-val">B-Roll (60fps → slow mo)</span></div>
+            <div class="cheat-item"><span class="cheat-arrow">→</span><span class="cheat-key">V3</span><span class="cheat-val">Gráficos / títulos</span></div>
+            <div class="cheat-item"><span class="cheat-arrow">→</span><span class="cheat-key">A1-2</span><span class="cheat-val">Diálogos / Lavaliers</span></div>
+            <div class="cheat-item"><span class="cheat-arrow">→</span><span class="cheat-key">A3-4</span><span class="cheat-val">Ambiente</span></div>
+            <div class="cheat-item"><span class="cheat-arrow">→</span><span class="cheat-key">A5-6</span><span class="cheat-val">Música</span></div>
+
+            <div style="height:12px"></div>
+
+            <div class="cheat-item"><span class="cheat-arrow">→</span><span class="cheat-key">PowerGrade</span><span class="cheat-val">Balance + LUT + Sombras</span></div>
+            <div class="cheat-item"><span class="cheat-arrow">→</span><span class="cheat-key">LUT</span><span class="cheat-val">Adjustment Layer global</span></div>
+            <div class="cheat-item"><span class="cheat-arrow">→</span><span class="cheat-key">Audio final</span><span class="cheat-val">−6 dB picos</span></div>
+            <div class="cheat-item"><span class="cheat-arrow">→</span><span class="cheat-key">Antes export</span><span class="cheat-val">Disable Proxies ✓</span></div>
+          </div>
+
+          <div class="cheat-col" style="border-right:none">
+            <div class="cheat-h">📤 Exportar</div>
+            <span class="cheat-sub">Deliver — Niveles de salida</span>
+
+            <div class="cheat-item"><span class="cheat-arrow">→</span><span class="cheat-key">MASTER</span><span class="cheat-val" style="color:var(--gold)">ProRes 422 HQ · QT</span></div>
+            <div class="cheat-item"><span class="cheat-arrow">→</span><span class="cheat-key">Bitrate</span><span class="cheat-val">Sin límite</span></div>
+            <div class="cheat-item"><span class="cheat-arrow">→</span><span class="cheat-key">Audio</span><span class="cheat-val">LPCM 24-bit</span></div>
+
+            <div style="height:12px"></div>
+
+            <div class="cheat-item"><span class="cheat-arrow">→</span><span class="cheat-key">REDES</span><span class="cheat-val" style="color:var(--blue)">H.265 · MP4</span></div>
+            <div class="cheat-item"><span class="cheat-arrow">→</span><span class="cheat-key">24fps</span><span class="cheat-val">60,000 Kbps</span></div>
+            <div class="cheat-item"><span class="cheat-arrow">→</span><span class="cheat-key">60fps</span><span class="cheat-val">80,000 Kbps</span></div>
+            <div class="cheat-item"><span class="cheat-arrow">→</span><span class="cheat-key">Encoding</span><span class="cheat-val">Main10</span></div>
+            <div class="cheat-item"><span class="cheat-arrow">→</span><span class="cheat-key">Color tag</span><span class="cheat-val">Rec.709</span></div>
+            <div class="cheat-item"><span class="cheat-arrow">→</span><span class="cheat-key">Gamma tag</span><span class="cheat-val">Rec.709-A</span></div>
+
+            <div style="height:16px"></div>
+
+            <div style="border:1px solid var(--gold-dim); padding:16px; background:#141100;">
+              <div style="font-size:9px; letter-spacing:0.2em; text-transform:uppercase; color:var(--gold); margin-bottom:8px;">Flujo maestro</div>
+              <div style="font-family:'Syne',sans-serif; font-weight:700; font-size:11px; color:var(--bright); line-height:2;">
+                RODAJE<br>↓ INGESTA<br>↓ SMART BINS<br>↓ PROXIES<br>↓ RADIO-CUT<br>↓ B-ROLL<br>↓ POWERGRADE<br>↓ <span style="color:var(--gold)">MASTER → REDES</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div><!-- /panels -->
+  </div><!-- /content -->
+</div><!-- /app -->
+
+<script>
+const sections = ['home','archivo','fps','iso','look','flujo','davinci','smartbins','powergrade','export','cheat'];
+const topbarData = {
+  home:       { crumb:'INICIO',      title:'Dashboard',          tags:[] },
+  archivo:    { crumb:'DoP',         title:'Archivo & Formato',  tags:['cam'] },
+  fps:        { crumb:'DoP',         title:'FPS & Obturación',   tags:['cam'] },
+  iso:        { crumb:'DoP',         title:'ISO & Gestión de Luz', tags:['cam'] },
+  look:       { crumb:'DoP → Post',  title:'Look Orgánico',      tags:['cam','edit'] },
+  flujo:      { crumb:'Editor',      title:'Flujo de Trabajo',   tags:['edit'] },
+  davinci:    { crumb:'Editor',      title:'DaVinci & Proxies',  tags:['edit'] },
+  smartbins:  { crumb:'Editor',      title:'Smart Bins',         tags:['edit'] },
+  powergrade: { crumb:'Editor',      title:'PowerGrade',         tags:['edit'] },
+  export:     { crumb:'Editor',      title:'Exportación Final',  tags:['edit'] },
+  cheat:      { crumb:'REFERENCIA',  title:'Cheat Sheet Completo', tags:['cam','edit'] },
+};
+
+const tagLabels = { cam: 'DoP · Cámara', edit: 'Editor · Post' };
+
+let current = 'home';
+let visited = new Set(['home']);
+
+function go(id, btnEl) {
+  if (id === current) return;
+  // hide current
+  document.getElementById('panel-'+current).classList.remove('active');
+  document.getElementById('panel-'+id).classList.add('active');
+  current = id;
+  visited.add(id);
+
+  // update nav active
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+  const targetBtn = btnEl || document.querySelector(`[onclick*="'${id}'"]`);
+  if (targetBtn) targetBtn.classList.add('active');
+
+  // update topbar
+  const d = topbarData[id];
+  document.getElementById('tb-crumb').textContent = d.crumb;
+  document.getElementById('tb-title').textContent = d.title;
+  const tagsEl = document.getElementById('tb-tags');
+  tagsEl.innerHTML = d.tags.map(t => `<span class="tag ${t}">${tagLabels[t]}</span>`).join('');
+
+  // update dots
+  updateDots();
+}
+
+function navBtnOf(id) {
+  return document.querySelector(`.nav-btn[onclick*="'${id}'"]`);
+}
+
+function updateDots() {
+  const el = document.getElementById('dots');
+  el.innerHTML = sections.filter(s => s !== 'home').map(s =>
+    `<div class="progress-dot ${visited.has(s) ? 'done' : ''}" title="${s}"></div>`
+  ).join('');
+}
+
+// init
+updateDots();
+</script>
+</body>
+</html>
